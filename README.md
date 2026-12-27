@@ -43,17 +43,31 @@ pnpm run dev
 │   │   └── SideBar.astro
 │   │   └── SideBarMenu.astro
 │   │   └── SideBarFooter.astro
+│   │   └── AffiliationDirectory.astro
+│   │   └── HonorDirectory.astro
+│   │   └── ProfileHome.astro
+│   │   └── ProjectDirectory.astro
+│   │   └── PublicationDirectory.astro
+│   │   └── StudentDirectory.astro
+│   │   └── HorizontalShopItem.astro
+│   │   └── LandSwitch.astro
 │   ├── content/
 │   │   ├── blog/
 │   │   │   ├── post1.md
 │   │   │   ├── post2.md
 │   │   │   └── post3.md
-│   │   ├── store/
-│   │   │   ├── item1.md
-│   │   │   ├── item2.md
+│   ├── data/
+│   │   └── affiliation.ts
+│   │   └── honors.ts
+│   │   └── profile.ts
+│   │   └── projects.ts
+│   │   └── publications.ts
+│   │   └── students.ts
 │   ├── layouts/
 │   │   └── BaseLayout.astro
 │   │   └── PostLayout.astro
+│   ├── lib/
+│   │   └── createSlug.astro
 │   └── pages/
 │   │   ├── blog/
 │   │   │   ├── [...page].astro
@@ -65,15 +79,15 @@ pnpm run dev
 │   ├── styles/
 │   │   └── global.css
 │   └── config.ts
-├── public/
-│   ├── favicon.svg
-│   └── profile.webp
-│   └── social_img.webp
+│   └── env.ts
 ├── astro.config.mjs
 ├── tailwind.config.cjs
 ├── package.json
 └── tsconfig.json
 ```
+
+### How to update Content
+You can modify the corresponding file in 'src/data/XXXX' file
 
 ### Site config
 
