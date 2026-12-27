@@ -3,11 +3,11 @@ import { honors } from "../data/honors";
 interface Props { lang: "zh" | "en" }
 const en = Astro.props.lang === "en";
 const sections = [
-  { key:"national", zh:"国家级", en:"National", tone:"#996018",
+  { key:"national", zh:"国家级", en:"National", tone:"#295cc0",
     icon:"M8 3h8v6a4 4 0 1 1-8 0V3ZM8 5H4v2q0 5 5 5m7-7h4v2q0 5-5 5m-3 1v5m-4 3h8M9 18h6" },
-  { key:"regional", zh:"省部级", en:"Provincial & Ministerial", tone:"#315da6",
+  { key:"regional", zh:"省部级", en:"Provincial & Ministerial", tone:"#00786b",
     icon:"M3 9l9-6 9 6H3Zm2 3v6m5-6v6m4-6v6m5-6v6M3 21h18" },
-  { key:"university", zh:"校级", en:"University", tone:"#097267",
+  { key:"university", zh:"校级", en:"University", tone:"#7454b1",
     icon:"M2 9l10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v8" },
 ].map(s => {
   const entries = honors.filter(h => h.level === s.key);
@@ -33,9 +33,18 @@ const sections = [
     <h1>{en ? "Honors & Awards" : "荣誉与奖项"}</h1>
     <div class="subtitle">{en ? "Academic distinctions and scholarships" : "Honors & Awards"}</div>
   </div>
+  <nav class="honor-nav" aria-label={en ? "Honor categories" : "荣誉分类"}>
+    {sections.map(s=>(
+      <a href={"#honor-"+s.key} style={"--accent:"+s.tone}>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d={s.icon}/></svg>
+        <span>{en ? s.en : s.zh}</span>
+        <b>{s.count}</b>
+      </a>
+    ))}
+  </nav>
   {sections.map(s=>(
     <section style={"--accent:"+s.tone}>
-      <h2 id={"honor-"+s.key}>
+      <h2 tabindex="-1" id={"honor-"+s.key}>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d={s.icon}/></svg>
         {en ? s.en : s.zh}
         <span class="rule"></span>
@@ -88,5 +97,25 @@ time{font:700 .93rem/1.6 ui-monospace,monospace;letter-spacing:.05em;padding:.15
   .panel li{padding:1rem .8rem;gap:.7rem;align-items:start;font-size:.94rem}
   time{padding:.05rem .32rem;font-size:.82rem}
   section h2{font-size:1.02rem;gap:.5rem}
+}
+
+.honor-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-top:1rem}
+.honor-nav a{display:flex;align-items:center;gap:.65rem;padding:.8rem .92rem;min-width:0;color:inherit;text-decoration:none;font-size:.94rem;font-weight:650;line-height:1.4;border:1px solid var(--line);border-radius:12px;transition:background-color .2s,border-color .2s}
+.honor-nav svg{width:21px;height:21px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.honor-nav b{margin-left:auto;min-width:1.5rem;padding:0 .32rem;text-align:center;border-radius:7px;background:var(--accent);color:white;font:650 .8rem/1.5rem system-ui}
+.honor-nav a:hover,.honor-nav a:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.honors h2{scroll-margin-top:6rem}
+.honors h2:target .rule{background:var(--accent)}
+.honors h2:target + *{border-color:var(--accent)}
+@container(max-width:660px){
+  .honors[lang=en] .honor-nav{grid-template-columns:1fr}
+  .honor-nav{gap:.4rem}
+  .honor-nav a{font-size:.84rem;padding:.65rem .5rem;gap:.35rem}
+}
+@container(max-width:405px){
+  .honors[lang=zh-CN] .honor-nav svg{display:none}
+}
+@container(max-width:285px){
+  .honor-nav{grid-template-columns:1fr}
 }
 </style>
