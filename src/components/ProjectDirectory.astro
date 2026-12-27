@@ -1,0 +1,134 @@
+---
+import { projects, type Text } from "../data/projects";
+interface Props { lang: "zh" | "en" }
+const en = Astro.props.lang === "en";
+const t = (zh:string, english:string) => en ? english : zh;
+const local = (value?:Text) => typeof value === "string" ? value : value?.[en ? 1 : 0] || value?.[0] || value?.[1] || "—";
+const roles = [
+  {key:"lead", title:t("主持","Principal Investigator")},
+  {key:"member", title:t("参与","Participant")},
+];
+const statuses = {completed:t("结题","Completed"),ongoing:t("在研","In progress"),approved:t("已立项","Approved")};
+const money = (v:number|null) => v == null ? "—" : en
+  ? "CNY " + Math.round(v*10000).toLocaleString("en-US") : v.toFixed(2)+" 万元";
+const groups = [
+  {id:"national", title:t("国家级","National"), tone:"#295cc0", icon:"M2 9 12 3l10 6H2ZM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"},
+  {id:"regional", title:t("省部级","Provincial & Ministerial"), tone:"#00786b", icon:"M3 8l9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"},
+  {id:"industry", title:t("企业横向","Industry Partnerships"), tone:"#7454b1", icon:"M3 21V8l10-5v18m0-11h8v11H3ZM7 10h2m-2 4h2m-2 4h2m8-4h1m-1 4h1"},
+  {id:"teaching", title:t("教学改革","Teaching Reform"), tone:"#ab5919", icon:"M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14"},
+].map(group => {
+  const rows = projects.filter(p=>p.category===group.id).sort((a,b)=>b.start.localeCompare(a.start));
+  return {...group, count:rows.length, parts:roles.map(r=>({...r, rows:rows.filter(p=>p.role===r.key)}))};
+});
+---
+<div class="portfolio" lang={en?"en":"zh-CN"}>
+  <div class="cover">
+    <svg aria-hidden="true" viewBox="0 0 450 170" preserveAspectRatio="xMaxYMid slice">
+      {Array.from({length:28},(_,i)=><path d={`M-5 ${184-i*2} C125 ${173-i*6} 156 ${-145+i*14} 289 ${52+i*3} S446 ${98-i*5} 488 ${-79+i*6}`}/>)}
+    </svg>
+    <div class="eyebrow">DONG LI &nbsp; / &nbsp; {t("PROJECTS","RESEARCH & TEACHING")}</div>
+    <h1>{t("科研与教改项目","Projects")}</h1>
+    <div class="summary">
+      {roles.map(r=><span>{r.title} <b>{projects.filter(p=>p.role===r.key).length}</b>{t(" 项","")}</span>)}
+    </div>
+  </div>
+  <nav aria-label={t("项目分类","Project categories")}>
+    {groups.map(g=><a href={"#project-"+g.id} style={"--tone:"+g.tone}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={g.icon}/></svg>
+      <span>{g.title}</span><b>{g.count}</b>
+    </a>)}
+  </nav>
+  {groups.map((g,i)=>(
+    <section id={"project-"+g.id} style={"--tone:"+g.tone}>
+      <h2><span aria-hidden="true">0{i+1}</span>{g.title}</h2>
+      <div class:list={["sheet",{vacant:!g.count}]}>
+        {g.parts.map(part=>(
+          <div class="subgroup">
+            <h3 id={g.id+"-"+part.key}>{part.title}<small>{part.rows.length}</small></h3>
+            {part.rows.length ? (
+              <div class="records" role="region" aria-labelledby={g.id+"-"+part.key} tabindex="0">
+                {part.rows.map(p=>(
+                  <article>
+                    <div class="line">
+                      <h4>{local(p.title)}</h4>
+                      <span class="state" data-state={p.status}>{statuses[p.status] || "—"}</span>
+                    </div>
+                    <p class="source">{local(p.source)}</p>
+                    <dl>
+                      <div><dt>{t("项目编号","Project ID")}</dt><dd>{p.id || "—"}</dd></div>
+                      <div><dt>{t("支撑时间","Funding period")}</dt><dd>{p.start} – {p.end}</dd></div>
+                      <div><dt>{t("立项金额","Award amount")}</dt><dd>{money(p.amount)}</dd></div>
+                    </dl>
+                  </article>
+                ))}
+              </div>
+            ) : <p class="empty">{t("暂无项目","No projects listed")}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+<style>
+.portfolio{container-type:inline-size;min-width:0;line-height:1.55;--rule:color-mix(in srgb,currentColor 14%,transparent);padding-bottom:2rem}
+.portfolio *{box-sizing:border-box}
+.portfolio :is(h1,h2,h3,h4,dl,dt,dd,p){margin:0;padding:0;color:inherit}
+.cover{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:linear-gradient(112deg,#102648,#153d63 60%,#096765);color:white;padding:clamp(22px,3.7cqi,38px)}
+.cover svg{position:absolute;inset:0 0 0 auto;width:52%;height:100%;fill:none;stroke:#87f5dd;stroke-width:.85;opacity:.6;z-index:-1}
+.eyebrow{color:#9ceadb;font:650 .7rem/1.4 system-ui;letter-spacing:.18em}
+.cover h1{font-size:clamp(1.5rem,4cqi,2.2rem);font-weight:750;line-height:1.35;margin:.5rem 0 .8rem}
+.summary{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.9rem;color:#e2ecfc}
+.summary span+span{border-left:1px solid #ffffff59;padding-left:1.1rem}
+.summary b{color:white;font-size:1.03rem}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin-top:1rem}
+nav a{display:flex;align-items:center;gap:.58rem;border:1px solid var(--rule);border-radius:12px;padding:.8rem;color:inherit;text-decoration:none;font-size:.91rem;font-weight:600;overflow-wrap:anywhere}
+nav svg{width:21px;height:21px;flex:none;fill:none;stroke:var(--tone);stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8}
+nav b{margin-left:auto;background:var(--tone);color:#fff;font-size:.78rem;text-align:center;border-radius:7px;min-width:1.5rem;line-height:1.5rem}
+nav a:hover,section:target .sheet{border-color:var(--tone)}
+section{scroll-margin-top:6rem;margin-top:1.85rem}
+section h2{display:flex;align-items:center;gap:.7rem;font-weight:750;font-size:1.27rem;margin-bottom:.8rem}
+h2 span{color:white;background:var(--tone);padding:.22rem .44rem;font:600 .83rem/1.35 ui-monospace,monospace;border-radius:6px}
+.sheet{border:1px solid var(--rule);border-radius:15px;overflow:hidden;background:var(--fallback-b1,oklch(var(--b1,100% 0 0)));color:var(--fallback-bc,oklch(var(--bc,30% .04 250)));box-shadow:0 4px 12px #0b345305}
+.subgroup{display:grid;grid-template-columns:16% minmax(0,1fr)}
+.subgroup+.subgroup,article+article{border-top:1px solid var(--rule)}
+.subgroup h3{background:color-mix(in srgb,var(--tone) 6%,transparent);display:flex;align-items:baseline;align-content:flex-start;flex-wrap:wrap;gap:.5rem;padding:1.12rem;font-size:.95rem;font-weight:650}
+h3 small{font:600 .8rem system-ui;opacity:.67}
+.records{max-height:min(65vh,32rem);overflow-y:auto;scrollbar-color:var(--tone) transparent;scrollbar-width:thin}
+.records:focus-visible,nav a:focus-visible{outline:2px solid var(--tone);outline-offset:-3px}
+.subgroup .empty,article{padding:1.12rem 1.4rem}
+.subgroup .empty{font-size:.89rem;opacity:.64;align-self:center}
+article{overflow-wrap:anywhere}
+article:hover{background:color-mix(in srgb,var(--tone) 3%,transparent)}
+.line{display:flex;align-items:flex-start;gap:1rem;justify-content:space-between}
+.line h4{font-size:1.06rem;font-weight:700;line-height:1.55}
+.state{flex:none;display:inline-flex;align-items:center;gap:.38rem;color:#075e50;background:#def5ec;padding:.2rem .65rem;border-radius:30px;font-size:.76rem;font-weight:600}
+.state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.state[data-state=ongoing]{background:#e2efff;color:#174c9c}
+.state[data-state=approved]{background:#fff1d8;color:#894800}
+article .source{font-size:.89rem;opacity:.76;margin:.32rem 0 .86rem}
+article dl{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:.85rem;font-variant-numeric:tabular-nums}
+dt{opacity:.68;font-size:.78rem}
+dd{font-size:.91rem;font-weight:600}
+@container(min-width:700px){
+.vacant{display:grid;grid-template-columns:1fr 1fr}
+.vacant .subgroup{grid-template-columns:36% 1fr}
+.vacant .subgroup+.subgroup{border-top:0;border-left:1px solid var(--rule)}
+}
+@container(max-width:820px){
+nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+.subgroup{grid-template-columns:1fr}
+.subgroup h3{padding:.55rem 1rem}
+}
+@container(max-width:540px){
+.cover svg{opacity:.22}
+.summary{gap:.4rem;font-size:.8rem}
+.summary span+span{padding-left:.45rem}
+nav a{padding:.6rem;gap:.4rem;font-size:.86rem}
+nav svg{display:none}
+.line{flex-direction:column-reverse;gap:.45rem}
+article,.subgroup .empty{padding:1rem}
+article dl{grid-template-columns:1fr;gap:.45rem}
+dl div{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+dd{text-align:right}
+}
+</style>
