@@ -56,7 +56,9 @@ const groups = [
                     <p class="source">{local(p.source)}</p>
                     <dl>
                       <div><dt>{t("项目编号","Project ID")}</dt><dd>{p.id || "—"}</dd></div>
-                      <div><dt>{t("支撑时间","Funding period")}</dt><dd>{p.start} – {p.end}</dd></div>
+                      <div><dt>{t("支撑时间","Funding period")}</dt><dd>
+  {p.start} – {p.end === "至今" ? t("至今", "Present") : p.end}
+</dd></div>
                       <div><dt>{t("立项金额","Award amount")}</dt><dd>{money(p.amount)}</dd></div>
                     </dl>
                   </article>
