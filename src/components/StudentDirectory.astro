@@ -25,8 +25,8 @@ const group = (id: Degree | "alumni", label:string, short:string, color:string) 
   return {id,label,short,color,people:people.sort((a,b) => b.year-a.year)};
 };
 const groups = [
-  group("phd", t("在读博士生","Doctoral Students"),"Ph.D.","#3455bd"),
-  group("master", t("在读研究生（硕士）","Master’s Students"),"Master’s","#00766d"),
+  group("phd", t("在读博士研究生","Doctoral Students"),"Ph.D.","#3455bd"),
+  group("master", t("在读硕士研究生","Master’s Students"),"Master’s","#00766d"),
   group("bachelor",t("在读本科生","Undergraduate Students"),"Undergraduates","#7751b3"),
   group("alumni",t("毕业生","Alumni"),"Alumni","#a35519"),
 ];
