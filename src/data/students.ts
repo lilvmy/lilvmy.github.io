@@ -60,7 +60,6 @@ export const students: Student[] = [
 ];
 
 export const alumni: Graduate[] = [
-  {},
   //{
     //name: ["王五", "Wu Wang"], year: 2025, degree: "master",
     //destination: ["XX 科技公司", "XX Tech Company"],
