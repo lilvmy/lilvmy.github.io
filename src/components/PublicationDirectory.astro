@@ -1,0 +1,188 @@
+---
+import { papers, patents, scholarId, type Paper } from "../data/publications";
+interface Props { lang: "zh" | "en" }
+const en = Astro.props.lang === "en";
+const t = (zh:string, english:string) => en ? english : zh;
+const scholar = "https://scholar.google.com/citations?hl=" + t("zh-CN","en") +
+  "&user=" + encodeURIComponent(scholarId) + "&view_op=list_works&sortby=pubdate";
+const patentStatus: Record<string,string> = {
+  "已授权":"Granted", "授权":"Granted", "已公开":"Published", "公开":"Published",
+  "申请中":"Pending", "已受理":"Accepted for examination", "实审中":"Under examination"
+};
+function description(item: {desc:string; descEn?:string}) {
+  if (!en) return item.desc;
+  return item.descEn?.trim() || item.desc.replace("发表于", "Published in ").replace("期刊", "");
+}
+
+const newestFirst = (a: { date: string }, b: { date: string }) =>
+  b.date.localeCompare(a.date);
+
+
+
+function priority(paper: Paper) {
+  if (/\bCCF[\s‐‑–-]*A\b/i.test(paper.badge ?? "")) return 0;
+  return /\bIEEE\s+Trans(?:actions)?\b/i.test(paper.desc) ? 1 : 2;
+}
+
+function comparePapers(a: Paper, b: Paper) {
+  return b.date.slice(0, 4).localeCompare(a.date.slice(0, 4))
+    || priority(a) - priority(b)
+    || newestFirst(a, b);
+}
+
+// 只匹配分隔符前的完整姓名，避免把 Dong Lin、李冬梅等部分加粗。
+function descriptionParts(desc: string) {
+  const cut = desc.search(/[|｜]/);
+  const authors = cut < 0 ? desc : desc.slice(0, cut);
+  const parts = authors.split(/((?<![\p{L}\p{N}])(?:Dong\s+Li|李冬)(?![\p{L}\p{N}]))/iu);
+  if (cut >= 0) parts[parts.length - 1] += desc.slice(cut);
+  return parts;
+}
+
+const sections = [
+  { id: "papers", label: t("学术论文","Publications"), short: t("论文","Papers"), tone: "#295cc0", icon: "M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h6", items: [...papers].sort(comparePapers) },
+  { id: "patents", label: t("专利","Patents"), short: t("专利","Patents"), tone: "#00786b", icon: "M9 17h6m-5 4h4M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9M12 17v-6l-2-2m2 2 2-2", items: [...patents].sort(newestFirst) },
+];
+---
+
+
+  <div class="portfolio" lang={t("zh-CN","en")}>
+  <div class="cover">
+    <svg aria-hidden="true" viewBox="0 0 450 170" preserveAspectRatio="xMaxYMid slice">
+      {Array.from({length:28},(_,i)=><path d={`M-5 ${184-i*2} C125 ${173-i*6} 156 ${-145+i*14} 289 ${52+i*3} S446 ${98-i*5} 488 ${-79+i*6}`}/>)}
+    </svg>
+    <div class="eyebrow">DONG LI &nbsp; / &nbsp; RESEARCH</div>
+    <h1>{t("学术论文与专利","Publications & Patents")}</h1>
+    <div class="summary"><span>{t("论文","Papers")} <b>{papers.length}</b>{t(" 篇","")}</span><span>{t("专利","Patents")} <b>{patents.length}</b>{t(" 项","")}</span></div>
+  </div>
+  <nav aria-label={t("科研成果分类","Research categories")}>
+    {sections.map(s => (
+      <a href={"#"+s.id} style={"--tone:"+s.tone}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={s.icon}/></svg>
+        <span>{s.short}</span><b>{s.items.length}</b>
+      </a>
+    ))}
+  </nav>
+  {sections.map(({id,label,items,tone},index) => (
+    <section class={id} id={id} tabindex="-1" style={"--tone:"+tone}>
+      <div class="heading">
+        <h2 id={id+"-title"}><span aria-hidden="true">0{index+1}</span>{label}</h2>
+        {id === "papers" && (
+            <a class="scholar" href={scholar}
+              target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>
+          )}
+        </div>
+        <div class="panel" role="region" aria-labelledby={id+"-title"} tabindex={items.length ? 0 : undefined}>
+          {items.length === 0 ? (
+            <p class="empty">{en ? "No entries yet" : "暂无"+label+"信息"}</p>
+          ) : (
+            <ol>
+              {items.map((item) => (
+                <li>
+                  {"url" in item ? (
+                    <a class="entry" href={item.url} target="_blank" rel="noopener noreferrer">
+                      <time datetime={item.date}>{item.date.slice(0,4)}</time>
+                      <span class="copy">
+                        <strong>{en ? item.titleEn?.trim() || item.title : item.title}{priority(item) === 0 && (
+                          <span class="ccf-label">CCF-A</span>
+                        )}</strong>
+                        <span class="details">{descriptionParts(description(item)).map((part, i) =>
+                          i % 2 === 1 ? <strong class="author">{part}</strong> : part
+                        )}</span>
+                      </span>
+                      <span class="arrow" aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    <article class="entry">
+                      <time datetime={item.date}>{item.date.slice(0,4)}</time>
+                      <div class="copy">
+                        <strong>{en ? item.titleEn?.trim() || item.title : item.title}</strong>
+                        <p class="details">{descriptionParts(description(item)).map((part, i) =>
+                          i % 2 === 1 ? <strong class="author">{part}</strong> : part
+                        )}</p>
+                      </div>
+                      <span class="status">{en ? item.badgeEn || patentStatus[item.badge] || item.badge : item.badge}</span>
+                    </article>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </section>
+    ))}
+  </div>
+
+
+<style>
+.portfolio{container-type:inline-size;min-width:0;line-height:1.55;--rule:color-mix(in srgb,currentColor 14%,transparent);padding-bottom:2rem}
+.portfolio *{box-sizing:border-box}
+.portfolio :is(h1,h2,h3,h4,dl,dt,dd,p){margin:0;padding:0;color:inherit}
+.cover{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:linear-gradient(112deg,#102648,#153d63 60%,#096765);color:white;padding:clamp(22px,3.7cqi,38px)}
+.cover svg{position:absolute;inset:0 0 0 auto;width:52%;height:100%;fill:none;stroke:#87f5dd;stroke-width:.85;opacity:.6;z-index:-1}
+.eyebrow{color:#9ceadb;font:650 .7rem/1.4 system-ui;letter-spacing:.18em}
+.cover h1{font-size:clamp(1.5rem,4cqi,2.2rem);font-weight:750;line-height:1.35;margin:.5rem 0 .8rem}
+.summary{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.9rem;color:#e2ecfc}
+.summary span+span{border-left:1px solid #ffffff59;padding-left:1.1rem}
+.summary b{color:white;font-size:1.03rem}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:1rem}
+nav a{display:flex;align-items:center;gap:.58rem;border:1px solid var(--rule);border-radius:12px;padding:.8rem;color:inherit;text-decoration:none;font-size:.91rem;font-weight:600;overflow-wrap:anywhere}
+nav svg{width:21px;height:21px;flex:none;fill:none;stroke:var(--tone);stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8}
+nav b{margin-left:auto;background:var(--tone);color:#fff;font-size:.78rem;text-align:center;border-radius:7px;min-width:1.5rem;line-height:1.5rem}
+nav a:hover,section:target .panel{border-color:var(--tone)}
+section{scroll-margin-top:6rem;margin-top:1.85rem}
+section h2{display:flex;align-items:center;gap:.7rem;font-weight:750;font-size:1.27rem;margin-bottom:.8rem}
+h2 span{color:white;background:var(--tone);padding:.22rem .44rem;font:600 .83rem/1.35 ui-monospace,monospace;border-radius:6px}
+
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+nav a:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.status{font-size:.8rem;font-weight:600;border-radius:8px;padding:.14rem .58rem;background:#dff5ec;color:#086652;white-space:nowrap}
+.panel{--accent:var(--tone);background:var(--color-base-100,var(--fallback-b1,oklch(var(--b1,100% 0 0))));color:var(--color-base-content,var(--fallback-bc,oklch(var(--bc,30% .04 250))))}
+  .scholar { margin-left:auto; font-size:.85rem; text-decoration:none }
+  .scholar:hover { text-decoration:underline }
+  .panel { max-height:min(55vh, 480px); overflow-y:auto; border:1px solid #889bb94d;
+    border-radius:16px; box-shadow:0 4px 16px #13336508;
+    scrollbar-width:thin; scrollbar-color:#8798b080 transparent }
+  .patents .panel { max-height:min(40vh, 300px) }
+  ol { margin:0; padding:0; list-style:none }
+  li { margin:0; padding:0 }
+  li + li { border-top:1px solid #889bb933 }
+  .entry { display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:stretch; gap:1.15rem; padding-right:1.15rem; color:inherit; text-decoration:none }
+  time { font:600 .875rem/1.7 ui-monospace,monospace; background:color-mix(in srgb,var(--tone) 6%,transparent);padding:1.1rem 1.25rem }
+  .copy { overflow-wrap:anywhere;padding:1rem 0 }
+  .arrow,.status{align-self:start;margin-top:1rem}
+  .copy > strong { display:block; font-size:1.01rem; line-height:1.5; font-weight:650 }
+  .ccf-label {
+    display:inline-block; white-space:nowrap; vertical-align:middle;
+    margin-inline-start:.55rem; padding:.13rem .48rem; border-radius:.38rem;
+    background:#b91c32; color:#fff; font-size:.75rem; line-height:1.4;
+    font-weight:750; letter-spacing:.025em;
+  }
+  .author { display:inline; font-weight:800; color:inherit }
+  .details { display:block; margin:.42rem 0 0; font-size:.875rem; line-height:1.65; opacity:.76 }
+  .arrow { font-size:1.2rem; opacity:.65 }
+  a.entry:hover, a.entry:focus-visible { background:color-mix(in srgb,var(--accent) 7%,transparent) }
+  a.entry:hover .copy > strong { text-decoration:underline; text-underline-offset:3px }
+  .panel:focus-visible, .entry:focus-visible { outline:2px solid var(--accent); outline-offset:-3px }
+  .panel .empty { text-align:center; padding:2rem; opacity:.65; margin:0; font-size:.92rem }
+  @container (max-width: 600px) {
+    .entry { grid-template-columns:1fr auto; gap:.45rem; padding:1rem }
+    time { justify-self:start }
+    .copy { grid-column:1/-1; grid-row:2;padding:0 }
+    .arrow,.status{margin:0}
+    .scholar { font-size:.76rem }
+    section h2 { font-size:1.06rem }
+    .cover svg{opacity:.22}
+    nav a {padding:.64rem;gap:.4rem}
+    .entry time{padding:.05rem .5rem;border-radius:4px}
+    .panel .entry{align-items:start}
+  }
+  @container (max-width: 420px) {
+    nav a {padding:.65rem .45rem;gap:.28rem;font-size:.84rem}
+    .heading {flex-wrap:wrap}
+    .cover svg {opacity:.25}
+    .cover h1 {font-size:1.3rem}
+  }
+</style>
+
