@@ -13,7 +13,7 @@ export const profile = {
 // 每一对文字是一段简介。
 export const bio: Text[] = [
   [
-    "我目前是暨南大学网络空间安全学院教师、青蓝学者。2026 年获重庆大学工学博士学位，导师为廖晓峰教授（IEEE、AAIA、AIIA Fellow，长江学者特聘教授，CPS 教育部重点实验室主任）。曾赴新加坡南洋理工大学访问，合作导师为 Anupam Chattopadhyay 教授（世界科学院院士、IEEE Senior Member）。",
+    "我目前是暨南大学网络空间安全学院教师、青蓝学者。2026 年获重庆大学工学博士学位，导师为廖晓峰教授（IEEE、AAIA、AIIA Fellow，长江学者特聘教授，CPS 教育部重点实验室主任）。曾赴新加坡南洋理工大学进行博士联合培养，合作导师为 Anupam Chattopadhyay 教授（世界科学院院士、IEEE Senior Member）。",
     "I am a faculty member and Qinglan Scholar at the College of Cyber Security, Jinan University. I received my Ph.D. in Engineering from Chongqing University in 2026 under the supervision of Prof. Xiaofeng Liao, a Fellow of IEEE, AAIA and AIIA, a Changjiang Distinguished Professor, and Director of the Ministry of Education Key Laboratory of CPS. I was also a visiting scholar at Nanyang Technological University, Singapore, working with Prof. Anupam Chattopadhyay, a Fellow of The World Academy of Sciences and a Senior Member of IEEE."
   ],
   [
@@ -30,15 +30,52 @@ export const bio: Text[] = [
   ],
 ];
 
-type Experience = { org: Text; detail: Text; start: string; end: string | null };
+type Experience = {
+  org: Text;
+  detail: Text;
+  start: string;
+  end: string | null;
+};
+
 export const experience: { heading: Text; entries: Experience[] }[] = [
-  { heading:["教育经历","Education"], entries:[
-    {org:["重庆大学","Chongqing University"],detail:["计算机科学与技术（博士）","Ph.D. in Computer Science and Technology"],start:"2022.09",end:"2026.06"},
-    {org:["西南大学","Southwest University"],detail:["信号与信息处理（硕士）","Master’s in Signal and Information Processing"],start:"2019.09",end:"2023.06"},
-  ]},
-  { heading:["海外经历","Visiting Appointment"], entries:[
-    {org:"Nanyang Technological University",detail:["计算机科学与技术（访问学者）","Visiting Scholar in Computer Science and Technology"],start:"2023.10",end:"2025.01"},
-  ]},
+  {
+    heading: ["教育经历", "Education"],
+    entries: [
+      {
+        org: ["重庆大学", "Chongqing University"],
+        detail: [
+          "计算机科学与技术（博士）｜导师：廖晓峰教授",
+          "Ph.D. in Computer Science and Technology | Supervisor: Prof. Xiaofeng Liao"
+        ],
+        start: "2022.09",
+        end: "2026.06",
+      },
+      {
+        org: ["西南大学", "Southwest University"],
+        detail: [
+          "信号与信息处理（硕士）｜导师：XX教授",
+          "Master’s in Signal and Information Processing | Supervisor: Prof. XX"
+        ],
+        start: "2019.09",
+        end: "2023.06",
+      },
+    ],
+  },
+  {
+    heading: ["海外经历", "Overseas Experience"],
+    entries: [
+      {
+        org: ["新加坡南洋理工大学", "Nanyang Technological University"],
+        detail: [
+          "计算机科学与技术（联合培养博士）｜导师：Anupam Chattopadhyay教授",
+          "Joint Ph.D. Training in Computer Science and Technology | Supervisor: Prof. Anupam Chattopadhyay"
+        ],
+        start: "2023.10",
+        end: "2025.01",
+      },
+    ],
+  },
+];
   { heading:["工作经历","Work Experience"], entries:[
     {org:["瓜子二手车","Guazi"],detail:["后端研发工程师（技术部）","Backend Software Engineer, Technology Department"],start:"2021.07",end:"2022.08"},
   ]},
