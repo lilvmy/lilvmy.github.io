@@ -1,0 +1,122 @@
+---
+import { affiliations } from "../data/affiliations";
+interface Props { lang: "zh" | "en" }
+const en = Astro.props.lang === "en";
+const t = (zh: string, english: string) => en ? english : zh;
+function month(value?: string | null) {
+  if (!value) return t("至今", "Present");
+  const [y,m] = value.split("-");
+  if (!m || !/^(0[1-9]|1[0-2])$/.test(m)) return value;
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return en ? months[Number(m)-1]+" "+y : y+"年"+m+"月";
+}
+const sections = [
+  {id:"academic", key:"学术组织", english:"Professional Societies", tone:"#295cc0",
+   icon:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm9 14v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"},
+  {id:"industry", key:"企业兼职", english:"Industry Roles", tone:"#00786b",
+   icon:"M3 7h18v13H3ZM9 7V4h6v3M3 12q9 3 18 0m-9 0v3"},
+  {id:"editorial", key:"期刊编辑", english:"Editorial Service", tone:"#7454b1",
+   icon:"M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14M5 9h4m-4 4h4m6-4h4m-4 4h4"},
+].map(s=>({
+  ...s, label:t(s.key,s.english),
+  items:affiliations.filter(a=>a.category===s.key)
+    .sort((a,b)=>b.start.localeCompare(a.start))
+    .map(a=>({
+      ...a, title:en && a.titleEn || a.title,
+      organization:en && a.organizationEn || a.organization,
+      description:en ? a.descriptionEn ?? a.description : a.description,
+    })),
+}));
+---
+  <div class="portfolio" lang={t("zh-CN","en")}>
+  <div class="cover">
+    <svg aria-hidden="true" viewBox="0 0 450 170" preserveAspectRatio="xMaxYMid slice">
+      {Array.from({length:28},(_,i)=><path d={`M-5 ${184-i*2} C125 ${173-i*6} 156 ${-145+i*14} 289 ${52+i*3} S446 ${98-i*5} 488 ${-79+i*6}`}/>)}
+    </svg>
+    <div class="eyebrow">DONG LI &nbsp; / &nbsp; AFFILIATIONS</div>
+    <h1>{t("社会兼职","Academic Service")}</h1>
+    <div class="summary">{t("Academic Service & Professional Affiliations","Professional Affiliations & Editorial Roles")}</div>
+  </div>
+  <nav aria-label={t("社会兼职分类","Affiliation categories")}>
+    {sections.map(s => (
+      <a href={"#"+s.id} style={"--tone:"+s.tone}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={s.icon}/></svg>
+        <span>{s.label}</span><b>{s.items.length}</b>
+      </a>
+    ))}
+  </nav>
+  {sections.map(({id,label,items,tone},index) => (
+    <section class={id} id={id} tabindex="-1" style={"--tone:"+tone}>
+      <h2 id={id+"-heading"}><span aria-hidden="true">0{index+1}</span>{label}</h2>
+      <div class="panel" role="region" aria-labelledby={id+"-heading"} tabindex={items.length ? 0 : undefined}>
+        {items.length===0 && <p class="empty">{t("暂无任职记录","No entries yet")}</p>}
+        {items.map(item=>(
+          <article>
+            <div class="period">
+              <time datetime={item.start}>{month(item.start)}</time>
+              <span aria-hidden="true">–</span>
+              <time datetime={item.end || undefined}>{month(item.end)}</time>
+            </div>
+            <div class="details">
+              <h3>{item.title}</h3>
+              {item.link ? (
+                <a href={item.link} rel="noopener noreferrer" target="_blank">{item.organization}<span aria-hidden="true"> ↗</span></a>
+              ) : <div>{item.organization}</div>}
+              {item.description && <p>{item.description}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+<style>
+.portfolio{container-type:inline-size;min-width:0;line-height:1.55;--rule:color-mix(in srgb,currentColor 14%,transparent);padding-bottom:2rem}
+.portfolio *{box-sizing:border-box}
+.portfolio :is(h1,h2,h3,h4,dl,dt,dd,p){margin:0;padding:0;color:inherit}
+.cover{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:linear-gradient(112deg,#102648,#153d63 60%,#096765);color:white;padding:clamp(22px,3.7cqi,38px)}
+.cover svg{position:absolute;inset:0 0 0 auto;width:52%;height:100%;fill:none;stroke:#87f5dd;stroke-width:.85;opacity:.6;z-index:-1}
+.eyebrow{color:#9ceadb;font:650 .7rem/1.4 system-ui;letter-spacing:.18em}
+.cover h1{font-size:clamp(1.5rem,4cqi,2.2rem);font-weight:750;line-height:1.35;margin:.5rem 0 .8rem}
+.summary{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.9rem;color:#e2ecfc}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:1rem}
+nav a{display:flex;align-items:center;gap:.58rem;border:1px solid var(--rule);border-radius:12px;padding:.8rem;color:inherit;text-decoration:none;font-size:.91rem;font-weight:600;overflow-wrap:anywhere}
+nav svg{width:21px;height:21px;flex:none;fill:none;stroke:var(--tone);stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8}
+nav b{margin-left:auto;background:var(--tone);color:#fff;font-size:.78rem;text-align:center;border-radius:7px;min-width:1.5rem;line-height:1.5rem}
+nav a:hover,section:target .panel{border-color:var(--tone)}
+section{scroll-margin-top:6rem;margin-top:1.85rem}
+section h2{display:flex;align-items:center;gap:.7rem;font-weight:750;font-size:1.27rem;margin-bottom:.8rem}
+h2 span{color:white;background:var(--tone);padding:.22rem .44rem;font:600 .83rem/1.35 ui-monospace,monospace;border-radius:6px}
+
+nav a:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.panel{--accent:var(--tone);background:var(--color-base-100,var(--fallback-b1,oklch(var(--b1,100% 0 0))));color:var(--color-base-content,var(--fallback-bc,oklch(var(--bc,30% .04 250))))}
+.panel{max-height:min(55vh,480px);overflow-y:auto;border:1px solid var(--rule);border-radius:16px;scrollbar-width:thin;scrollbar-color:var(--tone) transparent;box-shadow:0 4px 16px #13336508}
+.panel:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.panel .empty{text-align:center;padding:1rem;opacity:.75}
+article{display:grid;grid-template-columns:10rem minmax(0,1fr)}
+article+article{border-top:1px solid var(--rule)}
+.period{display:flex;flex-direction:column;justify-content:center;align-items:center;background:color-mix(in srgb,var(--tone) 6%,transparent);font-size:.92rem;font-weight:600;font-variant-numeric:tabular-nums;padding:1rem;gap:.18rem}
+.period span{width:1px;height:12px;overflow:hidden;color:transparent;background:var(--tone);opacity:.55}
+.details{padding:1rem 1.4rem;overflow-wrap:anywhere}
+.details h3{font-size:1.08rem;font-weight:700;margin-bottom:.26rem}
+.details a{color:inherit;font-weight:550;text-decoration:none}
+.details a:hover{text-decoration:underline;text-underline-offset:3px}
+.details a span{opacity:.7}
+.details p{margin-top:.32rem;opacity:.75;font-size:.9rem}
+@container(max-width:650px){
+  .cover svg{opacity:.22}
+  .portfolio[lang=en] nav{grid-template-columns:1fr}
+  nav{gap:.4rem}
+  nav a{padding:.6rem .45rem;gap:.35rem;font-size:.84rem}
+  article{grid-template-columns:1fr}
+  .period{flex-direction:row;justify-content:flex-start;gap:.6rem;padding:.55rem 1rem;font-size:.83rem;flex-wrap:wrap}
+  .period span{height:1px;width:12px}
+  .details{padding:1rem}
+}
+@container(max-width:435px){
+  .portfolio[lang=zh-CN] nav a{flex-direction:column}
+  nav b{margin-left:0}
+  .portfolio[lang=en] nav b{margin-left:auto}
+  .summary{font-size:.79rem}
+}
+</style>
