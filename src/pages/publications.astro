@@ -7,118 +7,102 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 const papers = [
   {
     date: "2026",
-    title: "Privacy-preserving medical image processing based on cryptographic primitives: A review of methods (2026)",
-    img: "/IntellOnc.png",
+    title: "Privacy-preserving medical image processing based on cryptographic primitives: A review of methods",
     desc: "Dong Li, Jiali Wei, Qingguo Lü, Junqing Le, et al. | 发表于Intelligent Oncology期刊",
     url: "https://doi.org/10.1016/j.intonc.2026.100083"
   },
   {
     date: "2026",
-    title: "Three momentum-accelerated scaled gradient projection algorithms for constrained minimization problems with applications (2026)",
-    img: "/CSSP.png",
+    title: "Three momentum-accelerated scaled gradient projection algorithms for constrained minimization problems with applications",
     desc: "Yujiang Zhou, Weizhu Wu, Huqiang Cheng, Hao Zhou, Dong Li, et al. | 发表于Circuits, Systems, and Signal Processing期刊 (JCR Q3)",
     url: "https://doi.org/10.1007/s00034-025-03435-9",
   },
   {
     date: "2026",
-    title: "FSAT: A faster secure convolutional neural network inference framework with adversarial training in resource-constrained scenarios (2026)",
-    img: "/FSAT.png",
+    title: "FSAT: A faster secure convolutional neural network inference framework with adversarial training in resource-constrained scenarios",
     desc: "Dong Li, Anupam Chattopadhyay, Qingguo Lü, Jiahui Wu, et al. | 发表于IEEE Transactions on Information Forensics and Security期刊 (JCR Q1)",
     url: "https://doi.org/10.1109/TIFS.2025.3650384",
     badge: "CCF-A"
   },
   {
     date: "2025",
-    title: "Mimi: Dynamically secure multi-keyword retrieval scheme with two-factor verification (2025)",
-    img: "/Mimi.png",
+    title: "Mimi: Dynamically secure multi-keyword retrieval scheme with two-factor verification",
     desc: "Dong Li, Anupam Chattopadhyay, Qianyu Li, Jiahui Wu, et al. | 发表于IEEE Transactions on Dependable and Secure Computing期刊 (JCR Q1)",
     url: "https://doi.org/10.1109/TDSC.2025.3642902",
     badge: "CCF-A"
   },
   {
     date: "2025",
-    title: "Precise and privacy-preserving tampering detection model for document images (2025)",
-    img: "/PPDT.png",
+    title: "Precise and privacy-preserving tampering detection model for document images",
     desc: "Bowen Xing, Junqing Le, Feifei Zhu, Dong Li, et al. | 发表于IEEE Transactions on Consumer Electronics期刊 (JCR Q1)",
     url: "https://doi.org/10.1109/TCE.2025.3621056",
   },
   {
     date: "2026",
-    title: "CryptDNN: A fast privacy-preserving deep neural network inference architecture based on cloud-edge-client collaboration (2026)",
-    img: "/CryptDNN",
+    title: "CryptDNN: A fast privacy-preserving deep neural network inference architecture based on cloud-edge-client collaboration",
     desc: "Dong Li, Anupam Chattopadhyay, Qianyu Li, Qingguo Lü, et al. | 发表于IEEE Transactions on Network Science and Engineering期刊 (JCR Q1)",
     url: "https://doi.org/10.1109/TNSE.2025.3620373"
   },
   {
     date: "2025",
-    title: "A faster privacy-preserving medical image diagnosis scheme with machine learning (2025)",
-    img: "/PPMID.png",
+    title: "A faster privacy-preserving medical image diagnosis scheme with machine learning",
     desc: "Jiuhong Ran, Dong Li | 发表于Journal of Imaging Informatics in Medicine期刊 (JCR Q2)",
     url: "https://doi.org/10.1007/s10278-024-01384-4"
   },
   {
     date: "2026",
-    title: "SecDV: A lightweight secure deep neural network inference service with dynamic verification (2026)",
-    img: "/SecDV.png",
+    title: "SecDV: A lightweight secure deep neural network inference service with dynamic verification",
     desc: "Dong Li, Anupam Chattopadhyay, Yang Zhou, Bowen Xing, et al. | 发表于IEEE Transactions on Network Science and Engineering期刊 (JCR Q1)",
     url: "https://doi.org/10.1109/TNSE.2025.3598578"
   },
   {
     date: "2025",
-    title: "Q-DADAM: A quantized distributed online optimization algorithm with adaptive momentum (2025)",
-    img: "/Q-DADAM.png",
+    title: "Q-DADAM: A quantized distributed online optimization algorithm with adaptive momentum",
     desc: "Yantao Li, Chen Chen, Keke Zhang, Dong Li, et al. | 发表于IEEE Transactions on Control of Network Systems期刊 (JCR Q1)",
     url: "https://doi.org/10.1109/TCNS.2025.3526555"
   },
   {
     date: "2024",
-    title: "DynPen: Automated penetration testing in dynamic network scenarios using deep reinforcement learning (2024)",
-    img: "/DynPen.png",
+    title: "DynPen: Automated penetration testing in dynamic network scenarios using deep reinforcement learning",
     desc: "Qianyu Li, Ruipeng Wang, Dong Li, Fan Shi, et al. | 发表于IEEE Transactions on Information Forensics and Security期刊 (JCR Q1)",
     url: "https://doi.org/10.1109/TIFS.2024.3461950",
     badge: "CCF-A"
   },
   {
     date: "2024",
-    title: "互联网自助医疗诊断中数据隐私保护方案研究 (2024)",
-    img: "/PPSMD.png",
+    title: "互联网自助医疗诊断中数据隐私保护方案研究",
     desc: "冉玖宏，李冬 | 医学信息学杂志",
     url: "https://doi.org/10.3969/j.issn.1673-6036.2024.05.011"
   },
   {
     date: "2024",
-    title: "AVPMIR: Adaptive verifiable privacy-preserving medical image retrieval (2024)",
-    img: "/AVPMIR.png",
+    title: "AVPMIR: Adaptive verifiable privacy-preserving medical image retrieval",
     desc: "Dong Li, Qingguo Lü, Xiaofeng Liao, Tao Xiang, et al. | 发表于IEEE Transactions on Dependable and Secure Computing期刊 (JCR Q1)",
     url: "https://doi.org/10.1109/TDSC.2024.3355223",
     badge: "CCF-A"
   },
   {
     date: "2024",
-    title: "Pmir: an efficient privacy-preserving medical images search in cloud-assisted scenario (2024)",
-    img: "/PMIR.png",
+    title: "Pmir: an efficient privacy-preserving medical images search in cloud-assisted scenario",
     desc: "Dong Li, Yanling Wu, Qingguo Lü, Keke Zhang, et al. | 发表于Neural Computing and Applications期刊 (JCR Q3)",
     url: "https://doi.org/10.1007/s00521-023-09118-3"
   },
   {
     date: "2023",
-    title: "An efficient privacy-preserving ranked multi-keyword retrieval for multiple data owners in outsourced cloud (2023)",
-    img: "/KeyES.png",
+    title: "An efficient privacy-preserving ranked multi-keyword retrieval for multiple data owners in outsourced cloud",
     desc: "Dong Li, Jiahui Wu, Junqing Le, Qingguo Lü, et al. |  发表于IEEE Transactions on Services Computing期刊 (JCR Q1)",
     url: "https://doi.org/10.1109/TSC.2023.3341799",
     badge: "CCF-A"
   },
   {
     date: "2023",
-    title: "A novel privacy-preserving location-based services search scheme in outsourced cloud (2023)",
-    img: "/LbsES.png",
+    title: "A novel privacy-preserving location-based services search scheme in outsourced cloud",
     desc: "Dong Li, Jiahui Wu, Junqing Le, Xiaofeng Liao, et al. | 发表于IEEE Transactions on Cloud Computing期刊 (JCR Q1)",
     url: "https://doi.org/10.1109/TCC.2021.3098420"
   },
   {
     date: "2020",
-    title: "Privacy-preserving self-serviced medical diagnosis scheme based on secure multi-party computation (2020)",
-    img: "/PPSMCMD.png",
+    title: "Privacy-preserving self-serviced medical diagnosis scheme based on secure multi-party computation",
     desc: "Dong Li, Xiaofeng Liao, Tao Xiang, Jiahui Wu, et al. | Computers & Security (JCR Q1)",
     url: "https://doi.org/10.1016/j.cose.2019.101701"
   }
