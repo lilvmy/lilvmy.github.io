@@ -1,0 +1,125 @@
+---
+import { students, alumni, type Degree } from "../data/students";
+interface Props { lang: "zh" | "en" }
+const en = Astro.props.lang === "en";
+const t = (zh:string, english:string) => en ? english : zh;
+const local = (pair:[string,string]) => pair[en ? 1 : 0];
+const degreeNames = {
+  phd: t("博士","Ph.D."), master: t("硕士","Master’s"), bachelor: t("本科","Bachelor’s")
+};
+type Member = (typeof students)[number] | (typeof alumni)[number];
+const group = (id: Degree | "alumni", label:string, short:string, color:string) => {
+  const people: Member[] = id === "alumni" ? [...alumni] : students.filter(p => p.degree === id);
+  return {id,label,short,color,people:people.sort((a,b) => b.year-a.year)};
+};
+const groups = [
+  group("phd", t("在读博士生","Doctoral Students"),"Ph.D.","#3455bd"),
+  group("master", t("在读研究生（硕士）","Master’s Students"),"Master’s","#00766d"),
+  group("bachelor",t("在读本科生","Undergraduate Students"),"Undergraduates","#7751b3"),
+  group("alumni",t("毕业生","Alumni"),"Alumni","#a35519"),
+];
+function level(p: Member) {
+  const grad = "destination" in p;
+  const d = degreeNames[p.degree];
+  if (en) return d + (grad ? ", Class of " : " · Entry year ") + p.year;
+  return p.year + (grad ? "届" : "级") + d + (grad ? "" : "生");
+}
+function fields(p:Member):[string,string[]][] {
+  if ("destination" in p) return [[t("毕业去向","Destination"),[local(p.destination)]]];
+  return [
+    [t("研究方向","Research area"),[local(p.field)]],
+    [t("科研情况","Research"),p.research.map(local)],
+    [t("获奖情况","Awards"),p.awards.map(local)],
+  ];
+}
+---
+<div class="directory" lang={en ? "en" : "zh-CN"}>
+  <header class="banner">
+    <svg viewBox="0 0 520 160" preserveAspectRatio="none" aria-hidden="true">
+      {Array.from({length:26},(_,i) => (
+        <path d={`M0 ${190-i*3} C160 ${220-i*11} 260 ${-120+i*14} 530 ${60-i*4}`} />
+      ))}
+    </svg>
+    <div class="kicker">DONG LI &nbsp; / &nbsp; {t("STUDENTS & ALUMNI","RESEARCH GROUP")}</div>
+    <h1>{t("指导学生与团队成员","Students & Alumni")}</h1>
+  </header>
+  <nav aria-label={t("学生分类","Student groups")}>
+    {groups.map(g => (
+      <a href={"#team-"+g.id} style={"--tone:"+g.color}>
+        <span>{en ? g.short : g.label.replace("（硕士）","")}</span><b>{g.people.length}</b>
+      </a>
+    ))}
+  </nav>
+  {groups.map(g => (
+    <section id={"team-"+g.id} style={"--tone:"+g.color}>
+      <h2 id={"title-"+g.id}>{g.label}</h2>
+      <div class="panel" role="region" aria-labelledby={"title-"+g.id} tabindex={g.people.length ? 0 : undefined}>
+        {g.people.length === 0 ? <p class="empty">{t("暂无成员信息","No members listed yet.")}</p> : (
+          <div class="cards">
+            {g.people.map(p => (
+              <article>
+                <div class="identity">
+                  <span class="initial" aria-hidden="true">{en ? local(p.name).split(/\s+/).map(w=>w[0]).join("").slice(0,2) : local(p.name).slice(0,1)}</span>
+                  <div>
+                    <h3>{local(p.name)}</h3>
+                    <div class="degree">{level(p)}</div>
+                  </div>
+                </div>
+                <dl>
+                  {fields(p).map(([label,values]) => (
+                    <div class="row">
+                      <dt>{label}</dt>
+                      <dd>{values.length > 1 ? <ul>{values.map(v => <li>{v}</li>)}</ul> : values[0] || "—"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  ))}
+</div>
+<style>
+.directory {container-type:inline-size; min-width:0; font:inherit; line-height:1.55; padding-bottom:1rem; --rule:color-mix(in srgb,currentColor 15%,transparent)}
+.directory * {box-sizing:border-box}
+.directory :is(h1,h2,h3,ul,p,dl,dt,dd) {margin:0; padding:0; color:inherit}
+.banner {position:relative; isolation:isolate; overflow:hidden; border-radius:18px; padding:clamp(22px,4cqi,40px); background:linear-gradient(112deg,#102749,#164563 70%,#126868); color:white}
+.banner svg {position:absolute; right:0; top:0; width:60%; height:100%; z-index:-1; stroke:#87f6df; stroke-width:.8; fill:none; opacity:.46}
+.kicker {font:600 .7rem/1.5 system-ui; letter-spacing:.18em; color:#9ae5df}
+.banner h1 {font-size:clamp(1.45rem,4cqi,2.15rem); font-weight:750; line-height:1.3; margin-top:.5rem}
+nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin-top:1rem}
+nav a {display:flex;gap:.4rem;justify-content:space-between;align-items:center;color:inherit;text-decoration:none;padding:.68rem .9rem;border:1px solid var(--rule);border-radius:12px;font-size:.9rem;font-weight:600}
+nav b,.initial {display:grid;place-items:center;flex:none;color:white;background:var(--tone);border-radius:8px;width:1.55rem;height:1.55rem;font-size:.8rem}
+nav a:hover,section:target .panel {border-color:var(--tone)}
+section {margin-top:1.7rem;scroll-margin-top:6rem}
+section h2 {display:flex;align-items:center;gap:.65rem;font-size:1.17rem;font-weight:700;margin-bottom:.8rem}
+section h2::before {content:"";height:1em;width:4px;background:var(--tone); border-radius:2px}
+.panel {border:1px solid var(--rule);border-radius:16px;overflow-y:auto;max-height:min(60vh,28rem);scrollbar-color:var(--tone) transparent;scrollbar-width:thin}
+.panel:focus-visible,nav a:focus-visible {outline:2px solid var(--tone);outline-offset:3px}
+.empty {font-size:.9rem;opacity:.68;text-align:center}
+.panel .empty {padding:1.2rem}
+.cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule)}
+article {padding:1.25rem;overflow-wrap:anywhere;background:var(--fallback-b1,oklch(var(--b1,100% 0 0)));color:var(--fallback-bc,oklch(var(--bc,30% .04 250)))}
+article:only-child,article:last-child:nth-child(odd) {grid-column:1/-1}
+.identity {display:flex;align-items:center;gap:.85rem}
+.initial {width:2.8rem;height:2.8rem;border-radius:50%;font-weight:650;font-size:1.04rem}
+.identity h3 {font-size:1.08rem;font-weight:700}
+.degree {font-size:.83rem;opacity:.72}
+.directory article dl {margin-top:1rem;border-top:1px solid var(--rule);padding-top:.75rem;display:grid;gap:.55rem}
+.row {display:grid;grid-template-columns:5em minmax(0,1fr);font-size:.91rem;gap:.5rem}
+.directory[lang=en] .row {grid-template-columns:7.4em minmax(0,1fr)}
+dt {opacity:.72;font-weight:500}
+.directory .row ul {list-style:disc;padding-left:1.15rem}
+@container (max-width:760px) {
+  nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards {grid-template-columns:minmax(0,1fr)}
+  .banner svg {opacity:.25}
+}
+@container (max-width:420px) {
+  nav a {padding:.55rem;font-size:.79rem; flex-wrap:wrap}
+  article {padding:1rem}
+  .directory[lang=en] .row {grid-template-columns:1fr;gap:.1rem}
+}
+</style>
