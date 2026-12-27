@@ -34,7 +34,7 @@ export const projects: Project[] = [
   },
   {
     category: "teaching", role: "lead", id: "55543059",
-    source: ["暨大-华为智能基座2.0项目建设课程", "Courses Developed for the Jinan University–Huawei "Intelligent Base 2.0" Project"],
+    source: ["暨大-华为智能基座2.0项目建设课程", 'Courses Developed for the Jinan University–Huawei "Intelligent Base 2.0" Project'],
     title: ["操作系统原理实验", "Operating System Principles Experiments"],
     start: "2025.09", end: "至今", amount: 1.00, status: "ongoing",
   },
