@@ -184,7 +184,9 @@ const sections = [
                     <a class="entry" href={item.url} target="_blank" rel="noopener noreferrer">
                       <time datetime={item.date}>{item.date.slice(0,4)}</time>
                       <span class="copy">
-                        <strong>{item.title}</strong>
+                        <strong>{item.title}{priority(item) === 0 && (
+                          <span class="ccf-label">CCF-A</span>
+                        )}</strong>
                         <span class="details">{descriptionParts(item.desc).map((part, i) =>
                           i % 2 === 1 ? <strong class="author">{part}</strong> : part
                         )}</span>
@@ -237,6 +239,12 @@ const sections = [
   time { font:600 .875rem/1.7 ui-monospace,monospace; border-bottom:2px solid var(--accent) }
   .copy { overflow-wrap:anywhere }
   .copy > strong { display:block; font-size:1.01rem; line-height:1.5; font-weight:650 }
+  .ccf-label {
+    display:inline-block; white-space:nowrap; vertical-align:middle;
+    margin-inline-start:.55rem; padding:.13rem .48rem; border-radius:.38rem;
+    background:#b91c32; color:#fff; font-size:.75rem; line-height:1.4;
+    font-weight:750; letter-spacing:.025em;
+  }
   .author { display:inline; font-weight:800; color:inherit }
   .details { display:block; margin:.42rem 0 0; font-size:.875rem; line-height:1.65; opacity:.76 }
   .arrow { font-size:1.2rem; opacity:.65 }
