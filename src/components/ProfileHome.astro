@@ -1,0 +1,125 @@
+---
+import { profile, bio, experience, newsList, type Text } from "../data/profile";
+interface Props {lang: "zh" | "en"}
+const en = Astro.props.lang === "en";
+const t = (zh:string,english:string) => en ? english : zh;
+const tr = (x?:Text) => typeof x === "string" ? x : x?.[en ? 1 : 0] || x?.[0] || x?.[1] || "";
+---
+<div class="profile-home" lang={t("zh-CN","en")}>
+  <div class="cover">
+    <svg aria-hidden="true" viewBox="0 0 450 170" preserveAspectRatio="xMaxYMid slice">
+      {Array.from({length:28},(_,i)=><path d={`M-5 ${184-i*2} C125 ${173-i*6} 156 ${-145+i*14} 289 ${52+i*3} S446 ${98-i*5} 488 ${-79+i*6}`}/>)}
+    </svg>
+    <div class="portrait">
+      {profile.avatar && <img src={profile.avatar} alt="" onerror="this.hidden=true" />}
+    </div>
+    <div class="identity">
+      <h1>{tr(profile.name)} <span>{Array.isArray(profile.name) ? profile.name[en ? 0 : 1] : ""}</span></h1>
+      <p>{tr(profile.affiliation)} <span>{tr(profile.position)}</span></p>
+      <div class="contact">
+        <a href={"mailto:"+profile.email}>{t("邮箱联系","Email")}</a>
+        <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href={profile.scholar+"&hl="+t("zh-CN","en")} target="_blank" rel="noopener noreferrer">Google Scholar</a>
+      </div>
+    </div>
+  </div>
+  <section>
+    <h2>{t("个人简介","Biography")}</h2>
+    <div class="paper bio">{bio.map(paragraph=><p>{tr(paragraph)}</p>)}</div>
+  </section>
+  {experience.map(group=>(
+    <section>
+      <h2>{tr(group.heading)}</h2>
+      <div class="paper">
+        {[...group.entries].sort((a,b)=>b.start.localeCompare(a.start)).map(item=>(
+          <div class="record">
+            <div class="dates">{item.start} – {item.end || t("至今","Present")}</div>
+            <div class="work"><strong>{tr(item.org)}</strong><span>{tr(item.detail)}</span></div>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+  <section>
+    <div class="news-title">
+      <h2 id="research-news">{t("科研新动态","Research News")}</h2>
+      {newsList.length>1 && <small>{t("上下滑动查看更多","Scroll for more")}</small>}
+    </div>
+    <div class="paper updates" tabindex="0" role="region" aria-labelledby="research-news">
+      {[...newsList].reverse().map((item,i)=>{
+        const Tag = item.url ? "a" : "article";
+        return (
+          <Tag class="update" href={item.url || undefined} target={item.url ? "_blank" : undefined} rel={item.url ? "noopener noreferrer" : undefined}>
+            {item.img && <img src={item.img} alt="" loading="lazy" onerror="this.hidden=true" />}
+            <div>
+              <h3>
+                {"paper" in item ? (
+                  <>{t("论文 ","")}<strong>{item.paper}</strong>{t(" 被 "," was accepted by ")}{item.journal}{t(" 录用","")}</>
+                ) : tr(item.title)}
+                {i===0 && <span class="fresh">NEW</span>}
+              </h3>
+              {"paper" in item && <p>{item.year} · {tr(item.ranking)}</p>}
+              {item.desc && <p>{tr(item.desc)}</p>}
+            </div>
+          </Tag>
+        );
+      })}
+    </div>
+  </section>
+</div>
+
+<style>
+.profile-home{container-type:inline-size;min-width:0;line-height:1.65;--rule:color-mix(in srgb,currentColor 14%,transparent);padding-bottom:2rem;overflow-wrap:anywhere}
+.profile-home *{box-sizing:border-box}
+.profile-home :is(h1,h2,h3,p){margin:0;padding:0;color:inherit}
+.profile-home img[hidden]{display:none}
+.cover{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:linear-gradient(112deg,#102648,#153d63 60%,#096765);color:white;padding:clamp(22px,3.7cqi,38px)}
+.cover svg{position:absolute;inset:0 0 0 auto;width:52%;height:100%;fill:none;stroke:#87f5dd;stroke-width:.85;opacity:.6;z-index:-1}
+.cover{display:flex;gap:clamp(20px,3.5cqi,36px);align-items:center}
+.cover svg{opacity:.34;width:46%}
+.portrait{position:relative;border-radius:50%;flex:none;overflow:hidden;width:clamp(112px,16cqi,152px);aspect-ratio:1;border:3px solid #ffffffcc;background:#204968;display:grid;place-items:center;font-size:1.65rem;font-weight:650}
+.portrait:not(:has(img:not([hidden]))){display:none}
+.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.identity h1{font-size:clamp(1.8rem,4cqi,2.25rem);font-weight:750;line-height:1.3}
+.identity h1 span{margin-inline-start:.35rem;color:#98e4d9;font-weight:500;font-size:.58em}
+.identity p{margin:.48rem 0 1.05rem;font-weight:500;font-size:1.05rem}
+.identity p span{display:inline-block;border-left:1px solid #ffffff66;padding-left:.8rem;margin-left:.55rem}
+.contact{display:flex;flex-wrap:wrap;gap:.6rem}
+.contact a{font-weight:600;text-decoration:none;color:white;background:#0a274455;border:1px solid #ffffff70;padding:.36rem .85rem;border-radius:8px;font-size:.88rem}
+.contact a:first-child,.contact a:hover{background:#fff;color:#123856}
+section{margin-top:1.7rem}
+section h2{font-size:1.25rem;font-weight:700;margin-bottom:.68rem}
+.paper{border:1px solid var(--rule);border-radius:15px;overflow:hidden;background:var(--color-base-100,var(--fallback-b1,oklch(var(--b1,100% 0 0))));color:var(--color-base-content,var(--fallback-bc,oklch(var(--bc,30% .04 250))));box-shadow:0 4px 14px #0b345305}
+.bio{padding:1.2rem 1.5rem;line-height:1.92}
+.bio p+p{margin-top:.75rem}
+.record{display:grid;grid-template-columns:12rem 1fr;align-items:stretch}
+.record+.record,.update+.update{border-top:1px solid var(--rule)}
+.dates{display:flex;align-items:center;justify-content:center;font-size:.92rem;font-weight:600;background:#3572b811;font-variant-numeric:tabular-nums}
+.work{padding:1rem 1.35rem;display:flex;align-items:baseline;gap:.32rem 1rem;flex-wrap:wrap}
+.work span{font-size:.94rem;opacity:.8}
+.news-title{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+.news-title small{opacity:.72;font-size:.83rem}
+.updates{max-height:380px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#849db7 transparent}
+.update{display:flex;gap:1.25rem;align-items:center;padding:1.15rem 1.4rem;text-decoration:none;color:inherit}
+.update img{width:20%;max-width:11rem;max-height:7rem;object-fit:contain;border-radius:6px}
+.update h3{font-size:1rem;font-weight:600;line-height:1.6}
+.update p{opacity:.75;margin-top:.32rem;font-size:.88rem}
+a.update:hover{background:#3572b811}
+a.update:hover h3{text-decoration:underline;text-underline-offset:3px}
+.fresh{display:inline-block;vertical-align:middle;margin-inline-start:.6rem;font:700 .7rem/1.6 system-ui;letter-spacing:.04em;border-radius:5px;color:white;background:#b8203c;padding:.08rem .45rem}
+.updates:focus-visible,.update:focus-visible{outline:2px solid #3676ca;outline-offset:-3px}
+@container(max-width:610px){
+ .cover{flex-direction:column;text-align:center;gap:1rem}
+ .cover svg{opacity:.17;width:100%}
+ .identity p{font-size:.95rem}
+ .identity p span{display:block;border:none;padding:0;margin:.2rem 0 0}
+ .contact{gap:.42rem;justify-content:center}
+ .contact a{padding:.4rem .58rem;font-size:.82rem}
+ .bio,.work,.update{padding:1rem}
+ .record{grid-template-columns:1fr}
+ .work,.update{flex-direction:column;align-items:start}
+ .dates{justify-content:flex-start;padding:.52rem 1rem}
+ .update img{width:100%;max-width:100%;max-height:9rem}
+ .update{gap:.75rem}
+}
+</style>
