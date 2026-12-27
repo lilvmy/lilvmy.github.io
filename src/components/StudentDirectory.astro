@@ -3,13 +3,25 @@ import { students, alumni, type Degree } from "../data/students";
 interface Props { lang: "zh" | "en" }
 const en = Astro.props.lang === "en";
 const t = (zh:string, english:string) => en ? english : zh;
-const local = (pair:[string,string]) => pair[en ? 1 : 0];
+// 兼容单语言、空值和缺少译文的中英文数组。
+function local(value: unknown): string {
+  const clean = (v: unknown) => typeof v === "string" ? v.trim() : "";
+  if (!Array.isArray(value)) return clean(value) || "—";
+  return clean(value[en ? 1 : 0]) || clean(value[en ? 0 : 1]) || "—";
+}
+
+function list(value: unknown): string[] {
+  return (Array.isArray(value) ? value : [value])
+    .map(local).filter(v => v !== "—");
+}
 const degreeNames = {
   phd: t("博士","Ph.D."), master: t("硕士","Master’s"), bachelor: t("本科","Bachelor’s")
 };
 type Member = (typeof students)[number] | (typeof alumni)[number];
 const group = (id: Degree | "alumni", label:string, short:string, color:string) => {
-  const people: Member[] = id === "alumni" ? [...alumni] : students.filter(p => p.degree === id);
+  const people: Member[] = id === "alumni"
+    ? (alumni ?? []).filter(Boolean)
+    : (students ?? []).filter(p => p?.degree === id);
   return {id,label,short,color,people:people.sort((a,b) => b.year-a.year)};
 };
 const groups = [
@@ -18,18 +30,18 @@ const groups = [
   group("bachelor",t("在读本科生","Undergraduate Students"),"Undergraduates","#7751b3"),
   group("alumni",t("毕业生","Alumni"),"Alumni","#a35519"),
 ];
-function level(p: Member) {
-  const grad = "destination" in p;
-  const d = degreeNames[p.degree];
+function level(p: Member, grad: boolean) {
+  const d = degreeNames[p.degree] || "—";
+  if (!p.year) return d;
   if (en) return d + (grad ? ", Class of " : " · Entry year ") + p.year;
   return p.year + (grad ? "届" : "级") + d + (grad ? "" : "生");
 }
-function fields(p:Member):[string,string[]][] {
-  if ("destination" in p) return [[t("毕业去向","Destination"),[local(p.destination)]]];
+function fields(p:Member, grad:boolean):[string,string[]][] {
+  if (grad) return [[t("毕业去向","Destination"),[local("destination" in p ? p.destination : null)]]];
   return [
-    [t("研究方向","Research area"),[local(p.field)]],
-    [t("科研情况","Research"),p.research.map(local)],
-    [t("获奖情况","Awards"),p.awards.map(local)],
+    [t("研究方向","Research area"),[local("field" in p ? p.field : null)]],
+    [t("科研情况","Research"),list("research" in p ? p.research : null)],
+    [t("获奖情况","Awards"),list("awards" in p ? p.awards : null)],
   ];
 }
 ---
@@ -62,11 +74,11 @@ function fields(p:Member):[string,string[]][] {
                   <span class="initial" aria-hidden="true">{en ? local(p.name).split(/\s+/).map(w=>w[0]).join("").slice(0,2) : local(p.name).slice(0,1)}</span>
                   <div>
                     <h3>{local(p.name)}</h3>
-                    <div class="degree">{level(p)}</div>
+                    <div class="degree">{level(p, g.id === "alumni")}</div>
                   </div>
                 </div>
                 <dl>
-                  {fields(p).map(([label,values]) => (
+                  {fields(p, g.id === "alumni").map(([label,values]) => (
                     <div class="row">
                       <dt>{label}</dt>
                       <dd>{values.length > 1 ? <ul>{values.map(v => <li>{v}</li>)}</ul> : values[0] || "—"}</dd>
