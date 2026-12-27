@@ -1,0 +1,92 @@
+---
+import { honors } from "../data/honors";
+interface Props { lang: "zh" | "en" }
+const en = Astro.props.lang === "en";
+const sections = [
+  { key:"national", zh:"国家级", en:"National", tone:"#996018",
+    icon:"M8 3h8v6a4 4 0 1 1-8 0V3ZM8 5H4v2q0 5 5 5m7-7h4v2q0 5-5 5m-3 1v5m-4 3h8M9 18h6" },
+  { key:"regional", zh:"省部级", en:"Provincial & Ministerial", tone:"#315da6",
+    icon:"M3 9l9-6 9 6H3Zm2 3v6m5-6v6m4-6v6m5-6v6M3 21h18" },
+  { key:"university", zh:"校级", en:"University", tone:"#097267",
+    icon:"M2 9l10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v8" },
+].map(s => {
+  const entries = honors.filter(h => h.level === s.key);
+  const byYear = new Map<number, string[]>();
+  for (const h of entries) {
+    const year = Number(h.year);
+    const names = byYear.get(year) ?? [];
+    names.push(en ? h.en?.trim() || h.zh : h.zh);
+    byYear.set(year, names);
+  }
+  const rows = [...byYear].sort(([a], [b]) => b - a);
+  return { ...s, count: entries.length, rows };
+});
+---
+<div class="honors" lang={en ? "en" : "zh-CN"}>
+  <div class="mast">
+    <svg class="seal" viewBox="-150 -150 300 300" aria-hidden="true">
+      {Array.from({length:48},(_,i) => <ellipse rx="117" ry="57" transform={`rotate(${i*3.75})`}/>)}
+      <circle r="52"/><circle r="47" stroke-dasharray="1 4"/>
+      <path d="M0-32 8-10 32-10 13 5 20 28 0 14 -20 28 -13 5 -32-10 -8-10Z"/>
+    </svg>
+    <div class="byline">DONG LI</div>
+    <h1>{en ? "Honors & Awards" : "荣誉与奖项"}</h1>
+    <div class="subtitle">{en ? "Academic distinctions and scholarships" : "Honors & Awards"}</div>
+  </div>
+  {sections.map(s=>(
+    <section style={"--accent:"+s.tone}>
+      <h2 id={"honor-"+s.key}>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d={s.icon}/></svg>
+        {en ? s.en : s.zh}
+        <span class="rule"></span>
+        <span class="total">{en ? s.count + (s.count===1?" entry":" entries") : s.count+" 项"}</span>
+      </h2>
+      {s.count ? (
+        <div class="panel" role="region" aria-labelledby={"honor-"+s.key} tabindex="0">
+          <ul>
+            {s.rows.map(([year, names])=>(
+              <li>
+                <time datetime={String(year)}>{year}</time>
+                <span class="name">{names.join(en ? " · " : "、")}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : <p class="blank">{en ? "No entries yet" : "暂无记录"}</p>}
+    </section>
+  ))}
+</div>
+<style>
+.honors{container-type:inline-size; min-width:0; padding-bottom:1.6rem; --line:color-mix(in srgb,currentColor 15%,transparent)}
+.honors *{box-sizing:border-box}
+.honors :is(h1,h2,ul,li,p){margin:0;padding:0;color:inherit}
+.mast{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;padding:clamp(24px,4cqi,40px);background:linear-gradient(115deg,#102341,#174269 72%,#145466);color:#fff}
+.seal{position:absolute;height:190%;width:auto;max-width:none;top:-45%;right:0;stroke:#f4d191;fill:none;stroke-width:.65;opacity:.65;z-index:-1}
+.seal path{fill:#ffdf9b;stroke:none}
+.byline{display:flex;align-items:center;gap:.7rem;font:650 .73rem/1.4 system-ui;letter-spacing:.22em;color:#ffda98}
+.byline::before{content:"";width:2rem;height:2px;background:currentColor}
+.mast h1{margin:.55rem 0 .2rem;font-size:clamp(1.55rem,4cqi,2.15rem);font-weight:750;line-height:1.35}
+.subtitle{font-size:1rem;letter-spacing:.04em;color:#d8e6f5}
+section{margin-top:1.65rem}
+section h2{display:flex;align-items:center;gap:.7rem;font-size:1.17rem;line-height:1.4;font-weight:700;margin-bottom:.8rem}
+h2 svg{width:2rem;height:2rem;flex:none;padding:.35rem;border-radius:9px;color:white;background:var(--accent);stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.rule{flex:1;height:1px;background:var(--line)}
+.total{font-size:.83rem;font-weight:500;white-space:nowrap;opacity:.78}
+.panel,.honors .blank{border:1px solid var(--line);border-radius:14px}
+.panel{overflow-y:auto;max-height:min(50vh,22rem);scrollbar-width:thin;scrollbar-color:var(--accent) transparent;box-shadow:0 3px 12px #16355906;background:var(--color-base-100,var(--fallback-b1,oklch(var(--b1,100% 0 0))));color:var(--color-base-content,var(--fallback-bc,oklch(var(--bc,30% .04 250))))}
+.panel:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.panel ul{list-style:none}
+.panel li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1.2rem;padding:1.1rem 1.35rem;line-height:1.6}
+.panel li+li{border-top:1px solid var(--line)}
+.panel li:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+time{font:700 .93rem/1.6 ui-monospace,monospace;letter-spacing:.05em;padding:.15rem .6rem;border-radius:6px;background:color-mix(in srgb,var(--accent) 10%,transparent);border-left:3px solid var(--accent)}
+.name{font-weight:550;overflow-wrap:anywhere}
+.honors .blank{padding:1rem;text-align:center;font-size:.9rem;opacity:.72;border-style:dashed}
+@container(max-width:570px){
+  .seal{right:-74px;height:155%;top:-28%;opacity:.32}
+  .subtitle{font-size:.86rem;max-width:70%}
+  .panel li{padding:1rem .8rem;gap:.7rem;align-items:start;font-size:.94rem}
+  time{padding:.05rem .32rem;font-size:.82rem}
+  section h2{font-size:1.02rem;gap:.5rem}
+}
+</style>
