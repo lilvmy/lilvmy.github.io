@@ -14,7 +14,7 @@ export const profile = {
 export const bio: Text[] = [
   [
     "我目前是暨南大学网络空间安全学院教师、青蓝学者。2026 年获重庆大学工学博士学位，导师为廖晓峰教授（IEEE、AAIA、AIIA Fellow，长江学者特聘教授，CPS 教育部重点实验室主任）。曾赴新加坡南洋理工大学进行博士联合培养，合作导师为 Anupam Chattopadhyay 教授（世界科学院院士、IEEE Senior Member）。",
-    "I am a faculty member and Qinglan Scholar at the College of Cyber Security, Jinan University. I received my Ph.D. in Engineering from Chongqing University in 2026 under the supervision of Prof. Xiaofeng Liao, a Fellow of IEEE, AAIA and AIIA, a Changjiang Distinguished Professor, and Director of the Ministry of Education Key Laboratory of CPS. I was also a visiting scholar at Nanyang Technological University, Singapore, working with Prof. Anupam Chattopadhyay, a Fellow of The World Academy of Sciences and a Senior Member of IEEE."
+    "I am a faculty member and Qinglan Scholar at the College of Cyber Security, Jinan University. I received my Ph.D. in Engineering from Chongqing University in 2026 under the supervision of Prof. Xiaofeng Liao, a Fellow of IEEE, AAIA and AIIA, a Changjiang Distinguished Professor, and Director of the Ministry of Education Key Laboratory of CPS. I was also a visiting ph. D. student at Nanyang Technological University, Singapore, working with Prof. Anupam Chattopadhyay, a Fellow of The World Academy of Sciences and a Senior Member of IEEE."
   ],
   [
     "我的研究方向包括密文检索、隐私计算和分布式机器学习安全。已在 IEEE TIFS、TDSC、TSC、TCE、TCC、TCNS、TNSE 等国际期刊及会议发表论文 15 余篇，其中 IEEE Transactions 系列论文 10 余篇，以第一作者、通信作者等主要作者身份发表论文 10 余篇。申请国家发明专利 6 余项。",
@@ -53,11 +53,11 @@ export const experience: { heading: Text; entries: Experience[] }[] = [
       {
         org: ["西南大学", "Southwest University"],
         detail: [
-          "信号与信息处理（硕士）｜导师：XX教授",
-          "Master’s in Signal and Information Processing | Supervisor: Prof. XX"
+          "信号与信息处理（硕士）｜导师：廖晓峰教授",
+          "Master’s in Signal and Information Processing | Supervisor: Prof. Xiaofeng Liao"
         ],
-        start: "2019.09",
-        end: "2023.06",
+        start: "2018.09",
+        end: "2021.06",
       },
     ],
   },
