@@ -75,7 +75,6 @@ export const experience: { heading: Text; entries: Experience[] }[] = [
       },
     ],
   },
-];
   { heading:["工作经历","Work Experience"], entries:[
     {org:["瓜子二手车","Guazi"],detail:["后端研发工程师（技术部）","Backend Software Engineer, Technology Department"],start:"2021.07",end:"2022.08"},
   ]},
